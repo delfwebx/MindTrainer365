@@ -367,7 +367,5 @@ p { margin: 0; line-height: 1.5; }
 .art-img { display: block; flex-shrink: 0; }
 .tree-art { display: inline-flex; align-items: flex-end; justify-content: center; }
 .tree-art img { display: block; }
-/* The drooping files match the thriving ones, so the state is shown here: faded colours. */
-.tree-drooping img, .mini-drooping { filter: saturate(0.3) sepia(0.55) brightness(0.93); }
 .mini-tree { display: block; }
-.mini-you { border-radius: 50%; box-shadow: 0 0 0 2.5px #F2B441; background: #FFF6DE; }
+.icon-mask { display: inline-block; flex-shrink: 0; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-position: center; mask-position: center; }

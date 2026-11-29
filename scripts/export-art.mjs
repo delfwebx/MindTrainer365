@@ -29,6 +29,7 @@ const NOTES = {
   'trees-by-challenge': 'Fully grown tree for a finished challenge (orchard, certificate)',
   'forest-mini-trees': 'Small tree in the forest views', 'game-matchsticks': 'Matchstick puzzle piece',
   'game-odd-one-out': 'Odd One Out shape (drawn in code from this design so colour and rotation can change)',
+  icons: 'Icon (single-colour icons are tinted by the app)',
 };
 const artDir = path.resolve('src/assets/art');
 for (const folder of fs.readdirSync(artDir).sort()) {
@@ -37,11 +38,6 @@ for (const folder of fs.readdirSync(artDir).sort()) {
     fs.copyFileSync(path.join(artDir, folder, file), path.join(out, folder, file));
     index.push({ file: `${folder}/${file}`, note: NOTES[folder] || '' });
   }
-}
-
-// Icons
-for (const name of ['home', 'progress', 'games', 'forest', 'me', 'back', 'flame', 'clock', 'pause', 'close', 'print', 'chart', 'google', 'facebook']) {
-  save('icons', `icon-${name}`, h(art.Icon, { name, size: 48, color: '#1C2420' }), `Icon "${name}" (still the original; drawn in code in components/art.jsx).`);
 }
 
 await server.close();
