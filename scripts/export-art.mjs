@@ -10,9 +10,6 @@ fs.rmSync(out, { recursive: true, force: true });
 
 const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' });
 const art = await server.ssrLoadModule('/src/components/art.jsx');
-const { Shape } = await server.ssrLoadModule('/src/games/patterns.jsx');
-const { Digit, Op, Equals } = await server.ssrLoadModule('/src/games/logic.jsx');
-const { CHARACTERS, PLANS } = await server.ssrLoadModule('/src/engine/config.js');
 
 const index = [];
 function save(folder, name, el, note) {
@@ -26,37 +23,26 @@ function save(folder, name, el, note) {
 }
 const h = React.createElement;
 
-// Brand
-save('brand', 'logo-mark', h(art.Logo, { size: 72 }), 'App logo mark (header, welcome, certificate). Also used as the favicon.');
-save('brand', 'logo-mark-light', h(art.Logo, { size: 72, light: true }), 'Logo mark on dark green (organisation dashboard sidebar).');
-
-// Characters
-for (const c of CHARACTERS) save('characters', `character-${c.id}`, h(art.Character, { id: c.id, size: 112 }), `Profile character "${c.name}".`);
-
-// Trees: 5 growth stages x 4 health states
-const stages = ['0-seed', '1-sprout', '2-sapling', '3-young-tree', '4-tree'];
-for (const health of ['thriving', 'wilting', 'drooping', 'revived']) {
-  stages.forEach((st, i) => save('trees', `tree-${st}-${health}`, h(art.Tree, { stage: i, health, width: 400, height: 340 }), `Main tree, stage ${st.slice(2)}, ${health}. Home, results, orchard, certificate.`));
+// Artwork files are copied as they are (src/assets/art is the source of truth).
+const NOTES = {
+  brand: 'Logo mark', characters: 'Profile character', trees: 'Main tree (stage, health)',
+  'trees-by-challenge': 'Fully grown tree for a finished challenge (orchard, certificate)',
+  'forest-mini-trees': 'Small tree in the forest views', 'game-matchsticks': 'Matchstick puzzle piece',
+  'game-odd-one-out': 'Odd One Out shape (drawn in code from this design so colour and rotation can change)',
+};
+const artDir = path.resolve('src/assets/art');
+for (const folder of fs.readdirSync(artDir).sort()) {
+  for (const file of fs.readdirSync(path.join(artDir, folder)).sort()) {
+    fs.mkdirSync(path.join(out, folder), { recursive: true });
+    fs.copyFileSync(path.join(artDir, folder, file), path.join(out, folder, file));
+    index.push({ file: `${folder}/${file}`, note: NOTES[folder] || '' });
+  }
 }
-// Full trees by challenge length (bigger tree for longer plans)
-for (const p of PLANS) save('trees-by-challenge', `tree-${p.days}d-${p.tier.toLowerCase()}`, h(art.Tree, { stage: 4, scale: p.treeScale, width: 400, height: 340 }), `Fully grown tree for the ${p.days}-day ${p.tier} challenge (orchard, certificate).`);
-// Mini forest trees
-for (const health of ['thriving', 'wilting', 'drooping']) {
-  save('forest-mini-trees', `mini-tree-${health}`, h(art.MiniTree, { scale: 0.7, health, size: 60 }), `Small tree in the department/organisation forest, ${health}.`);
-}
-save('forest-mini-trees', 'mini-tree-you', h(art.MiniTree, { scale: 0.7, size: 60, highlight: true }), 'Your own tree in the forest (yellow ring).');
 
 // Icons
 for (const name of ['home', 'progress', 'games', 'forest', 'me', 'back', 'flame', 'clock', 'pause', 'close', 'print', 'chart', 'google', 'facebook']) {
-  save('icons', `icon-${name}`, h(art.Icon, { name, size: 48, color: '#1C2420' }), `Icon "${name}".`);
+  save('icons', `icon-${name}`, h(art.Icon, { name, size: 48, color: '#1C2420' }), `Icon "${name}" (still the original; drawn in code in components/art.jsx).`);
 }
-
-// Game art
-for (const shape of ['circle', 'square', 'triangle', 'diamond']) save('game-odd-one-out', `shape-${shape}`, h(Shape, { shape, color: '#3E8E5E', rotate: 0 }), `Odd One Out shape: ${shape}. Colour and rotation are changed in code.`);
-for (let d = 0; d <= 9; d += 1) save('game-matchsticks', `digit-${d}`, h(Digit, { d }), `Matchstick puzzle digit ${d}. Must stay a 7-stick layout so the puzzle logic still works.`);
-save('game-matchsticks', 'op-plus', h(Op, { op: '+' }), 'Matchstick plus sign.');
-save('game-matchsticks', 'op-minus', h(Op, { op: '-' }), 'Matchstick minus sign.');
-save('game-matchsticks', 'equals', h(Equals), 'Fixed equals sign (not movable).');
 
 await server.close();
 

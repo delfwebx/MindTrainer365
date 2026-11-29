@@ -18,7 +18,7 @@ export default function Orchard() {
         <div className="orchard-row">
           {trees.map((t) => (
             <a key={t.id} className="orchard-tree" href={`#/certificate/${t.id}`} aria-label={`Tree ${t.number}, ${t.days}-day ${t.tier}, view certificate`}>
-              <Tree stage={4} scale={t.scale} width={Math.round(60 + t.scale * 60)} height={Math.round(52 + t.scale * 50)} />
+              <Tree stage={4} days={t.days} width={Math.round(60 + t.scale * 60)} height={Math.round(60 + t.scale * 60)} />
               <strong className="tiny green">Tree {t.number}</strong>
               <span className="tiny green-soft">{t.days}-day {t.tier}</span>
             </a>

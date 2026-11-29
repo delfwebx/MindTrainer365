@@ -45,7 +45,7 @@ export default function Certificate({ planId }) {
               {dept ? `of ${dept}${org ? `, ${org},` : ','} ` : ''}has completed the <strong>{plan.days}-day {info.tier} Challenge</strong>: {sessions.length} daily sessions of memory, logic, maths, vocabulary and focus training.
             </p>
           </div>
-          <Tree stage={4} scale={info.treeScale} width={220} height={190} />
+          <Tree stage={4} days={plan.days} width={220} height={190} />
         </div>
         <div className="cert-stats">
           <div><span>Sessions completed</span><strong>{sessions.length} / {plan.days}</strong></div>

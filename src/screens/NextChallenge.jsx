@@ -28,7 +28,7 @@ export default function NextChallenge() {
   return (
     <div className="page">
       <div className="center stack-6">
-        <Tree stage={4} width={110} height={94} scale={last ? planInfo(last.days).treeScale : 0.6} />
+        <Tree stage={4} days={last ? last.days : 30} width={110} height={94} />
         {last ? (
           <>
             <span className="eyebrow green">{last.days}-DAY {last.tier.toUpperCase()} CHALLENGE COMPLETE</span>

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { GameFrame, useCountdown, useFinish, shuffle, clamp, Feedback, SkipButton } from './kit.jsx';
-import { makePuzzle, eqText, DIGIT_SEGS } from './matchstick-logic.js';
+import { makePuzzle, eqText } from './matchstick-logic.js';
+import { artUrl } from '../components/art.jsx';
 
 // ---------- Mini Sudoku (4x4) ----------
 
@@ -103,45 +104,17 @@ export function MiniSudoku({ level, onDone }) {
 
 // ---------- Matchstick puzzles ----------
 
-const SEG_LINES = {
-  a: [6, 4, 26, 4], b: [28, 6, 28, 26], c: [28, 30, 28, 50], d: [6, 52, 26, 52],
-  e: [4, 30, 4, 50], f: [4, 6, 4, 26], g: [6, 28, 26, 28],
-};
-
-function Stick({ x1, y1, x2, y2 }) {
-  return (
-    <g>
-      <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#D9A066" strokeWidth="4" strokeLinecap="round" />
-      <circle cx={x1} cy={y1} r="2.6" fill="#C2452F" />
-    </g>
-  );
-}
-
+// Matchstick art lives in assets/art/game-matchsticks (one SVG per digit and sign).
 export function Digit({ d }) {
-  const segs = DIGIT_SEGS[d];
-  return (
-    <svg width="32" height="56" viewBox="0 0 32 56" aria-hidden="true">
-      {segs.split('').map((s) => { const [x1, y1, x2, y2] = SEG_LINES[s]; return <Stick key={s} x1={x1} y1={y1} x2={x2} y2={y2} />; })}
-    </svg>
-  );
+  return <img src={artUrl(`game-matchsticks/digit-${d}`)} width="62" height="74" alt="" />;
 }
 
 export function Op({ op }) {
-  return (
-    <svg width="28" height="56" viewBox="0 0 28 56" aria-hidden="true">
-      <Stick x1={4} y1={28} x2={24} y2={28} />
-      {op === '+' && <Stick x1={14} y1={18} x2={14} y2={38} />}
-    </svg>
-  );
+  return <img src={artUrl(op === '+' ? 'game-matchsticks/op-plus' : 'game-matchsticks/op-minus')} width="38" height="54" alt="" />;
 }
 
 export function Equals() {
-  return (
-    <svg width="28" height="56" viewBox="0 0 28 56" aria-hidden="true">
-      <line x1="4" y1="23" x2="24" y2="23" stroke="#5A655F" strokeWidth="4" strokeLinecap="round" />
-      <line x1="4" y1="33" x2="24" y2="33" stroke="#5A655F" strokeWidth="4" strokeLinecap="round" />
-    </svg>
-  );
+  return <img src={artUrl('game-matchsticks/equals')} width="38" height="54" alt="" />;
 }
 
 export function MatchstickEquation({ eq }) {

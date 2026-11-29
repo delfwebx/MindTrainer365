@@ -28,7 +28,7 @@ export default function Results() {
   return (
     <div className="page">
       <div className="center stack-6">
-        <Tree stage={completed ? 4 : 3} width={120} height={102} scale={planInfo(plan?.days || 30).treeScale} />
+        <Tree stage={completed ? 4 : 3} days={completed ? plan.days : undefined} width={120} height={110} />
         <span className="eyebrow green">{completed ? `${plan.days}-DAY CHALLENGE COMPLETE` : `DAY ${sess.dayNumber} COMPLETE`}</span>
         <h1 className="h-title">{completed ? 'Your tree is fully grown!' : sess.avg >= 70 ? 'Your tree grew a new branch' : 'Good effort. Your tree drank it up.'}</h1>
         <p className="muted small">

@@ -1,31 +1,21 @@
 import { CHARACTERS } from '../engine/config.js';
 
+// Artwork lives in src/assets/art as SVG files, one per graphic, so it can be swapped by file name.
+const ART = import.meta.glob('../assets/art/**/*.svg', { eager: true, query: '?url', import: 'default' });
+export function artUrl(path) {
+  return ART[`../assets/art/${path}.svg`];
+}
+
+const CHALLENGE_ART = { 10: 'tree-30d-sapling', 30: 'tree-30d-sapling', 60: 'tree-60d-grove', 90: 'tree-90d-woodland', 180: 'tree-180d-forest', 365: 'tree-365d-evergreen' };
+const STAGE_FILES = ['0-seed', '1-sprout', '2-sapling', '3-young-tree', '4-tree'];
+
 export function Character({ id, size = 48 }) {
   const c = CHARACTERS.find((x) => x.id === id) || CHARACTERS[0];
-  return (
-    <svg width={size} height={size} viewBox="0 0 56 56" aria-hidden="true">
-      <circle cx="15" cy="14" r="8" fill={c.body} />
-      <circle cx="41" cy="14" r="8" fill={c.body} />
-      <circle cx="28" cy="30" r="22" fill={c.body} />
-      <ellipse cx="28" cy="38" rx="11" ry="8" fill={c.belly} />
-      <circle cx="20" cy="27" r="3.2" fill="#1C2420" />
-      <circle cx="36" cy="27" r="3.2" fill="#1C2420" />
-      <circle cx="21" cy="26" r="1" fill="#FFFFFF" />
-      <circle cx="37" cy="26" r="1" fill="#FFFFFF" />
-      <path d="M24 37q4 4 8 0" stroke="#1C2420" strokeWidth="2" fill="none" strokeLinecap="round" />
-    </svg>
-  );
+  return <img className="art-img" src={artUrl(`characters/character-${c.id}`)} width={size} height={size} alt="" />;
 }
 
 export function Logo({ size = 36, light = false }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 36 36" aria-hidden="true">
-      <circle cx="18" cy="18" r="18" fill={light ? '#F6F4EC' : '#1F4D3A'} />
-      <path d="M18 27V16" stroke={light ? '#1F4D3A' : '#F6F4EC'} strokeWidth="2.4" strokeLinecap="round" />
-      <path d="M18 18c0-5 3-8 8-8 0 5-3 8-8 8z" fill={light ? '#3E8E5E' : '#7BC48F'} />
-      <path d="M18 21c0-4-3-6-7-6 0 4 3 6 7 6z" fill="#F2B441" />
-    </svg>
-  );
+  return <img className="art-img" src={artUrl(light ? 'brand/logo-mark-light' : 'brand/logo-mark')} width={size} height={size} alt="" />;
 }
 
 export function Brand({ light = false }) {
@@ -42,87 +32,34 @@ export function OrgLogo({ org, small = false }) {
   return <img className={small ? 'org-logo small' : 'org-logo'} src={org.logo} alt={org.name ? `${org.name} logo` : 'Organisation logo'} />;
 }
 
-const PALETTES = {
-  thriving: { canopy: '#3E8E5E', side: '#4FA56F', fruit: '#F2B441', trunk: '#7A5A3A' },
-  revived: { canopy: '#43A066', side: '#6CC08A', fruit: '#F2B441', trunk: '#7A5A3A' },
-  wilting: { canopy: '#8DAE6A', side: '#A3B86E', fruit: '#C2A15F', trunk: '#7A5A3A' },
-  drooping: { canopy: '#B08A5A', side: '#C2A15F', fruit: null, trunk: '#6E5236' },
-};
-
 /**
  * stage: 0 seed, 1 sprout, 2 sapling, 3 young tree, 4 tree
- * scale: 0.45 (10-day) .. 1 (365-day), only affects the full-size tree
+ * days: when given for a fully grown tree, shows that challenge's tree (bigger for longer challenges)
+ * scale: shrinks a fully grown tree for shorter challenges
  */
-export function Tree({ stage = 4, health = 'thriving', scale = 1, width = 200, height = 170, label }) {
-  const p = PALETTES[health] || PALETTES.thriving;
-  const droop = health === 'drooping';
-  const ground = <ellipse cx="100" cy="156" rx="80" ry="12" fill="#C9B99A" />;
-  let body;
-  if (stage === 0) {
-    body = (
-      <g>
-        <ellipse cx="100" cy="148" rx="12" ry="8" fill="#7A5A3A" />
-        <path d="M100 141c2-4 6-6 10-6" stroke="#4FA56F" strokeWidth="3" fill="none" strokeLinecap="round" opacity={health === 'thriving' ? 1 : 0.4} />
-      </g>
-    );
-  } else if (stage === 1) {
-    body = (
-      <g>
-        <path d="M100 152V118" stroke="#5C8A3E" strokeWidth="4" strokeLinecap="round" />
-        <path d={droop ? 'M100 124c-14 2-22 10-24 18 10 0 20-6 24-18z' : 'M100 124c-12-10-24-10-30-6 6 8 18 10 30 6z'} fill={p.side} />
-        <path d={droop ? 'M100 120c14 2 22 10 24 18-10 0-20-6-24-18z' : 'M100 118c10-12 22-14 30-10-6 8-18 12-30 10z'} fill={p.canopy} />
-      </g>
-    );
-  } else {
-    const s = stage === 2 ? 0.45 : stage === 3 ? 0.7 : Math.max(0.75, scale);
-    const trunkTop = 152 - 82 * s;
-    const r = 42 * s;
-    const cy = trunkTop - r * 0.45;
-    const tilt = droop ? 10 : 0;
-    body = (
-      <g transform={`rotate(${tilt} 100 152)`}>
-        <path d={`M100 152V${trunkTop}`} stroke={p.trunk} strokeWidth={Math.max(4, 11 * s)} strokeLinecap="round" />
-        {stage >= 3 && <path d={`M100 ${152 - 40 * s}l-${26 * s}-${16 * s}M100 ${152 - 56 * s}l${24 * s}-${18 * s}`} stroke={p.trunk} strokeWidth={Math.max(3, 5 * s)} strokeLinecap="round" />}
-        <circle cx="100" cy={cy} r={r} fill={p.canopy} />
-        <circle cx={100 - r * 0.75} cy={cy + r * 0.5} r={r * 0.6} fill={p.side} />
-        <circle cx={100 + r * 0.72} cy={cy + r * 0.38} r={r * 0.64} fill={p.side} />
-        {stage === 4 && p.fruit && (
-          <g fill={p.fruit}>
-            <circle cx={100 - r * 0.35} cy={cy - r * 0.35} r={Math.max(3, 6 * s)} />
-            <circle cx={100 + r * 0.4} cy={cy - r * 0.5} r={Math.max(3, 5 * s)} />
-            <circle cx={100 + r * 0.8} cy={cy + r * 0.55} r={Math.max(3, 6 * s)} />
-            <circle cx={100 - r * 0.85} cy={cy + r * 0.65} r={Math.max(3, 5 * s)} />
-          </g>
-        )}
-        {droop && (
-          <g fill={p.side}>
-            <circle cx="140" cy="150" r="4" />
-            <circle cx="60" cy="146" r="3" />
-          </g>
-        )}
-      </g>
-    );
-  }
+export function Tree({ stage = 4, health = 'thriving', days, scale = 1, width = 200, height = 170, label }) {
+  const file = stage === 4 && days && health === 'thriving'
+    ? `trees-by-challenge/${CHALLENGE_ART[days] || CHALLENGE_ART[30]}`
+    : `trees/tree-${STAGE_FILES[stage] || STAGE_FILES[4]}-${health}`;
+  const size = Math.min(width, height);
+  const k = stage === 4 && days === 10 ? 0.75 : 1;
   return (
-    <svg width={width} height={height} viewBox="0 0 200 170" role="img" aria-label={label || 'Your tree'}>
-      {ground}
-      {body}
-      {health === 'revived' && (
-        <path d="M40 40l6 6M160 34l-6 6M100 10v8" stroke="#F2B441" strokeWidth="3" strokeLinecap="round" />
-      )}
-    </svg>
+    <span className={`tree-art tree-${health}`} style={{ width, height }} role="img" aria-label={label || 'Your tree'}>
+      <img src={artUrl(file)} width={Math.round(size * k)} height={Math.round(size * k)} alt="" />
+    </span>
   );
 }
 
 export function MiniTree({ scale = 0.6, health = 'thriving', highlight = false, size = 30 }) {
-  const p = PALETTES[health] || PALETTES.thriving;
-  const r = 4 + scale * 7;
-  const top = 40 - (12 + scale * 16);
+  const h = Math.round(size * (0.7 + scale * 0.6));
   return (
-    <svg width={size} height={size * 1.33} viewBox="0 0 30 40" aria-hidden="true">
-      <rect x="13.8" y={top} width="2.4" height={40 - top} fill={p.trunk} />
-      <circle cx="15" cy={top} r={r} fill={p.canopy} stroke={highlight ? '#F2B441' : 'none'} strokeWidth="2.5" />
-    </svg>
+    <img
+      className={`mini-tree mini-${health}${highlight ? ' mini-you' : ''}`}
+      src={artUrl(`forest-mini-trees/mini-tree-${highlight ? 'you' : health}`)}
+      width={h}
+      height={h}
+      alt=""
+    />
   );
 }
 

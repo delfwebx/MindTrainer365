@@ -61,16 +61,20 @@ export function NextInSeries({ level, onDone }) {
 }
 
 const SHAPES = ['circle', 'square', 'triangle', 'diamond'];
-const COLORS = [['#3E8E5E', '#5FAE7E'], ['#5AA9D6', '#7EC0E4'], ['#E57B5A', '#EE9B80'], ['#8C8FD6', '#A9ACE4']];
+const COLORS = [['#67A9A0', '#86BDB5'], ['#5AA9D6', '#7EC0E4'], ['#E88D74', '#F0A994'], ['#8C8FD6', '#A9ACE4']];
 
+// Shapes follow the redesigned art (game-odd-one-out/*.svg); colour and rotation stay in code.
 export function Shape({ shape, color, rotate }) {
   return (
-    <svg viewBox="0 0 40 40" width="100%" height="100%" aria-hidden="true" style={{ transform: `rotate(${rotate}deg)` }}>
-      {shape === 'circle' && <circle cx="20" cy="20" r="14" fill={color} />}
-      {shape === 'square' && <rect x="7" y="7" width="26" height="26" rx="3" fill={color} />}
-      {shape === 'triangle' && <path d="M20 5L35 33H5z" fill={color} />}
-      {shape === 'diamond' && <path d="M20 4L34 20L20 36L6 20z" fill={color} />}
-      {shape !== 'circle' && <circle cx="20" cy="12" r="2.5" fill="#FFFFFF" />}
+    <svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">
+      <circle cx="50" cy="50" r="43" fill="#F3EBDD" />
+      <g style={{ transform: `rotate(${rotate}deg)`, transformOrigin: '50px 50px' }} stroke="#24634A" strokeWidth="3" fill={color}>
+        {shape === 'circle' && <circle cx="50" cy="50" r="34" />}
+        {shape === 'square' && <rect x="20" y="20" width="60" height="60" rx="8" />}
+        {shape === 'triangle' && <path d="M50 17 84 79H16Z" />}
+        {shape === 'diamond' && <path d="M50 13 86 50 50 87 14 50Z" />}
+        {shape !== 'circle' && <circle cx="50" cy={shape === 'triangle' ? 40 : 32} r="6" fill="#FFFFFF" stroke="none" />}
+      </g>
     </svg>
   );
 }
