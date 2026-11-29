@@ -1,7 +1,7 @@
 import { useAppState } from '../engine/store.js';
 import { orchard, activePlan, planProgress, treeStage, treeHealth, totalDaysTrained } from '../engine/progress.js';
 import { PLANS, BADGES, planInfo } from '../engine/config.js';
-import { Tree, MiniTree } from '../components/art.jsx';
+import { Tree } from '../components/art.jsx';
 import { TopBar, Stat } from '../components/ui.jsx';
 import { prettyDate } from '../engine/dates.js';
 
@@ -46,7 +46,7 @@ export default function Orchard() {
         <div className="size-guide">
           {PLANS.map((p) => (
             <div key={p.days} className="size-col">
-              <MiniTree scale={p.treeScale} size={Math.round(18 + p.treeScale * 30)} />
+              <Tree stage={4} days={p.days} width={Math.round(26 + p.treeScale * 34)} height={Math.round(26 + p.treeScale * 34)} label={`${p.days}-day tree`} />
               <span className="tiny"><strong>{p.days}d</strong><br />{p.tier}</span>
             </div>
           ))}
