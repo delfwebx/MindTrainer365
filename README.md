@@ -1,0 +1,63 @@
+# Mind Trainer 365
+
+Ten minutes a day of brain games, tuned to the work you do. Every day you play five short games (memory, maths, logic, patterns, vocabulary, typing, focus and a calm breather), and a seed grows into a tree. Miss a day and the tree wilts. Finish a challenge and the tree is planted in your orchard, with a certificate to prove it.
+
+This is the **playable test version (phase 1)**. Everything is saved in the browser on the device you use. Sign-in with Google or Facebook, shared organisation data and real colleagues arrive in phase 2.
+
+## Try it
+
+Live site: https://delfwebx.github.io/MindTrainer365/
+
+To run it on your computer:
+
+```bash
+npm install
+npm run dev      # opens a local server, usually http://localhost:5173
+npm test         # checks the rules (levels, wilting, plans, matchstick puzzles)
+npm run build    # production build in dist/
+```
+
+## How it works
+
+| Rule | Detail |
+| --- | --- |
+| Sessions | 5 games, 10 minutes, one session per day |
+| Game mix | Weighted by department, and tilted by what you say you do (writers get more vocabulary, analysts more maths) |
+| Difficulty | Each level is about 7% harder. Average 55+ moves you up a level, under 35 eases you down one |
+| Speed bonus | Finish early with an average of 50+ to earn bonus points (scaled by your score) |
+| Time bank | Seconds saved go into a bank (max 5 minutes). If the clock runs out, the bank adds up to 60 seconds at a time |
+| Missed days | Recorded in your history. 1 to 2 in a row: tree wilts. 3+ in a row: tree droops and stops growing. 2 sessions in a row brings it back (Comeback Kid badge) |
+| Challenges | 10 (Seedling), 30 (Sapling), 60 (Grove), 90 (Woodland), 180 (Forest), 365 (Evergreen) days. Longer challenge, bigger tree, higher certificate |
+| After a challenge | Keep your level into the next challenge, or start fresh at Level 1 |
+| Orchard | Every finished challenge plants a tree. More trees, more achievements |
+| Forest | Your department grove and the whole organisation forest (sample colleagues for now) |
+| Organisation | Upload a logo in **Me**. It shows on Home, the forest, the dashboard and certificates |
+
+## Testing tools
+
+Open **Me → Testing tools** to fake the passage of time:
+
+- **Next day** / **Skip 3 days**: move the app's clock forward (skipping makes your tree wilt)
+- **Auto-play today** / **Auto-play badly**: record a session without playing it
+- **Play 7 days**: a week of sessions in one tap
+- **Finish this plan**: plays every remaining day so you can see the certificate and the "what's next" screen
+
+Every playable game can also be tried on its own from the **Games** tab (practice mode doesn't count towards your tree), at any level.
+
+## Project layout
+
+```
+src/
+  engine/      rules and data (no UI): progress.js is the heart of it
+  games/       the 18 playable games, one component each
+  screens/     every screen in the app
+  components/  shared art (trees, characters, logo) and UI bits
+tests/         node tests for the rules
+```
+
+## Phase 2 (planned)
+
+- Real accounts: Google, Facebook and email sign-in (Supabase)
+- Organisations: invite codes, real colleagues in the forest, admin dashboard with live data and exports
+- The remaining 14 games in the library
+- Reminders (email or push) so trees don't wilt
