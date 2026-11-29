@@ -75,8 +75,8 @@ export function Tree({ stage = 4, health = 'thriving', scale = 1, width = 200, h
     );
   } else {
     const s = stage === 2 ? 0.45 : stage === 3 ? 0.7 : Math.max(0.75, scale);
-    const trunkTop = 152 - 90 * s;
-    const r = 46 * s;
+    const trunkTop = 152 - 82 * s;
+    const r = 42 * s;
     const cy = trunkTop - r * 0.45;
     const tilt = droop ? 10 : 0;
     body = (

@@ -117,7 +117,7 @@ function Stick({ x1, y1, x2, y2 }) {
   );
 }
 
-function Digit({ d }) {
+export function Digit({ d }) {
   const segs = DIGIT_SEGS[d];
   return (
     <svg width="32" height="56" viewBox="0 0 32 56" aria-hidden="true">
@@ -126,7 +126,7 @@ function Digit({ d }) {
   );
 }
 
-function Op({ op }) {
+export function Op({ op }) {
   return (
     <svg width="28" height="56" viewBox="0 0 28 56" aria-hidden="true">
       <Stick x1={4} y1={28} x2={24} y2={28} />
@@ -135,7 +135,7 @@ function Op({ op }) {
   );
 }
 
-function Equals() {
+export function Equals() {
   return (
     <svg width="28" height="56" viewBox="0 0 28 56" aria-hidden="true">
       <line x1="4" y1="23" x2="24" y2="23" stroke="#5A655F" strokeWidth="4" strokeLinecap="round" />

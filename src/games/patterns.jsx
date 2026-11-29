@@ -63,7 +63,7 @@ export function NextInSeries({ level, onDone }) {
 const SHAPES = ['circle', 'square', 'triangle', 'diamond'];
 const COLORS = [['#3E8E5E', '#5FAE7E'], ['#5AA9D6', '#7EC0E4'], ['#E57B5A', '#EE9B80'], ['#8C8FD6', '#A9ACE4']];
 
-function Shape({ shape, color, rotate }) {
+export function Shape({ shape, color, rotate }) {
   return (
     <svg viewBox="0 0 40 40" width="100%" height="100%" aria-hidden="true" style={{ transform: `rotate(${rotate}deg)` }}>
       {shape === 'circle' && <circle cx="20" cy="20" r="14" fill={color} />}
