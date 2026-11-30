@@ -3,7 +3,7 @@
 import { addDays, diffDays, todayKey } from './dates.js';
 import {
   SESSION_SECONDS, GAMES_PER_SESSION, MAX_BANK_SECONDS, DAILY_STEP,
-  DEPARTMENTS, ROLE_TILTS, planInfo,
+  SKILLS, planInfo,
 } from './config.js';
 import { GAMES, readyGamesForSkill } from './catalog.js';
 
@@ -173,28 +173,6 @@ export function difficulty(level) {
   return Math.pow(1 + DAILY_STEP, Math.max(0, level - 1));
 }
 
-export function skillWeights(user) {
-  const dept = DEPARTMENTS[user?.department] || DEPARTMENTS.other;
-  const w = { ...dept.mix };
-  const role = (user?.role || '').toLowerCase();
-  for (const tilt of ROLE_TILTS) {
-    if (tilt.words.some((word) => role.includes(word))) {
-      for (const [k, v] of Object.entries(tilt.skills)) w[k] = (w[k] || 0) + v;
-    }
-  }
-  // Every skill keeps a small chance so nobody gets a one-note diet.
-  for (const k of Object.keys(w)) if (w[k] < 3) w[k] = 3;
-  return w;
-}
-
-export function mixPercentages(user) {
-  const w = skillWeights(user);
-  const total = Object.values(w).reduce((a, b) => a + b, 0);
-  return Object.entries(w)
-    .map(([skill, v]) => ({ skill, pct: Math.round((v / total) * 100) }))
-    .sort((a, b) => b.pct - a.pct);
-}
-
 export function seededRandom(seedText) {
   let h = 2166136261;
   for (let i = 0; i < seedText.length; i += 1) {
@@ -210,24 +188,18 @@ export function seededRandom(seedText) {
   };
 }
 
-// Picks five games from five different skills, weighted by department.
-// The same day always gives the same five, and yesterday's games are avoided where possible.
-export function pickGames(s, day = today(s)) {
-  const rand = seededRandom(`${s.user?.email || 'guest'}|${day}`);
-  const weights = skillWeights(s.user);
-  const available = Object.keys(weights).filter((k) => readyGamesForSkill(k).length > 0);
+// Picks five games at random, each from a different skill, so every day is a varied workout.
+// Difficulty comes only from the player's level. Typing games are left out when the device
+// has no keyboard (phones and tablets). The same day and device always give the same five.
+export function pickGames(s, day = today(s), opts = {}) {
+  const keyboard = opts.keyboard !== false;
+  const rand = seededRandom(`${s.user?.email || 'guest'}|${day}|${keyboard ? 'kb' : 'touch'}`);
+  const skills = Object.keys(SKILLS).filter((k) => readyGamesForSkill(k).length > 0 && (keyboard || k !== 'typing'));
+  const pool = [...skills];
   const chosenSkills = [];
-  const pool = available.map((k) => ({ k, w: weights[k] }));
   while (chosenSkills.length < GAMES_PER_SESSION && pool.length) {
-    const total = pool.reduce((a, b) => a + b.w, 0);
-    let r = rand() * total;
-    let idx = 0;
-    for (; idx < pool.length; idx += 1) {
-      r -= pool[idx].w;
-      if (r <= 0) break;
-    }
-    idx = Math.min(idx, pool.length - 1);
-    chosenSkills.push(pool[idx].k);
+    const idx = Math.floor(rand() * pool.length);
+    chosenSkills.push(pool[idx]);
     pool.splice(idx, 1);
   }
   const yesterday = sessionOn(s, addDays(day, -1));

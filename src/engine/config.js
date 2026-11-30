@@ -17,27 +17,17 @@ export const SKILLS = {
   calm: { name: 'Calm & well-being', glyph: '~', color: '#D8EBE4', trains: 'A breather between games' },
 };
 
-// Weights per skill for each department. Higher = shows up more often.
+// Departments group people in the forest and the organisation dashboard.
 export const DEPARTMENTS = {
-  marketing: { name: 'Marketing & Communications', mix: { vocabulary: 30, typing: 20, memory: 15, focus: 10, logic: 10, math: 5, patterns: 5, calm: 5 } },
-  finance: { name: 'Finance', mix: { math: 30, logic: 20, patterns: 15, memory: 15, focus: 10, vocabulary: 5, typing: 0, calm: 5 } },
-  hr: { name: 'Human Resources', mix: { vocabulary: 20, memory: 20, focus: 15, calm: 15, logic: 10, typing: 10, math: 5, patterns: 5 } },
-  it: { name: 'IT & Technology', mix: { logic: 25, patterns: 20, typing: 15, math: 15, memory: 10, focus: 10, vocabulary: 0, calm: 5 } },
-  operations: { name: 'Operations', mix: { focus: 20, logic: 20, math: 15, memory: 15, patterns: 10, typing: 5, vocabulary: 5, calm: 10 } },
-  teaching: { name: 'Teaching & Academics', mix: { vocabulary: 25, memory: 15, logic: 15, math: 15, patterns: 10, focus: 10, typing: 0, calm: 10 } },
-  sales: { name: 'Sales', mix: { vocabulary: 20, memory: 20, focus: 20, math: 15, typing: 10, logic: 5, patterns: 5, calm: 5 } },
-  other: { name: 'Other / General', mix: { memory: 15, math: 15, logic: 15, patterns: 15, vocabulary: 15, typing: 10, focus: 10, calm: 5 } },
+  marketing: { name: 'Marketing & Communications' },
+  finance: { name: 'Finance' },
+  hr: { name: 'Human Resources' },
+  it: { name: 'IT & Technology' },
+  operations: { name: 'Operations' },
+  teaching: { name: 'Teaching & Academics' },
+  sales: { name: 'Sales' },
+  other: { name: 'Other / General' },
 };
-
-// Words in the "what do you do" answer that tilt the mix a little.
-export const ROLE_TILTS = [
-  { words: ['write', 'writ', 'content', 'email', 'copy', 'edit', 'communicat', 'social'], skills: { vocabulary: 8, typing: 6 } },
-  { words: ['data', 'analy', 'number', 'account', 'budget', 'report', 'excel', 'audit'], skills: { math: 8, logic: 6 } },
-  { words: ['code', 'develop', 'engineer', 'program', 'software', 'system'], skills: { logic: 8, patterns: 6, typing: 4 } },
-  { words: ['design', 'creative', 'visual', 'art'], skills: { patterns: 8, focus: 4 } },
-  { words: ['teach', 'train', 'coach', 'student'], skills: { vocabulary: 5, memory: 5 } },
-  { words: ['customer', 'client', 'call', 'support', 'sales'], skills: { memory: 6, focus: 6 } },
-];
 
 // Longer plans earn a bigger tree and a higher certificate tier.
 export const PLANS = [

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   initialState, startPlan, completeSession, treeHealth, activePlan, pickGames,
-  planDayNumber, streak, orchard, speedBonus, mixPercentages, today,
+  planDayNumber, streak, orchard, speedBonus, today,
 } from '../src/engine/progress.js';
 import { gameById } from '../src/engine/catalog.js';
 
@@ -27,9 +27,17 @@ test('picks five distinct playable games from different skills, stable per day',
   assert.notEqual(gameById(a[0]).skill, 'calm');
 });
 
-test('marketing mix leans on vocabulary and typing', () => {
-  const mix = mixPercentages(user);
-  assert.equal(mix[0].skill, 'vocabulary');
+test('no typing games without a keyboard, and picks vary across skills', () => {
+  let s = startPlan({ ...initialState(), user }, 30);
+  const seen = new Set();
+  for (let d = 0; d < 40; d += 1) {
+    const st = { ...s, clockOffset: d };
+    const touch = pickGames(st, undefined, { keyboard: false });
+    assert.ok(touch.every((id) => gameById(id).skill !== 'typing'));
+    assert.equal(touch.length, 5);
+    pickGames(st).forEach((id) => seen.add(gameById(id).skill));
+  }
+  assert.equal(seen.size, 8); // every skill area turns up over time
 });
 
 test('a good session levels up, banks time and gives a speed bonus', () => {

@@ -38,12 +38,13 @@ export default function Me() {
   const [role, setRole] = useState(s.user.role || '');
   const [character, setCharacter] = useState(s.user.character);
   const [orgName, setOrgName] = useState(s.org?.name || '');
+  const [typingGames, setTypingGames] = useState(s.user.typingGames || 'auto');
   const [saved, setSaved] = useState(false);
   const plan = activePlan(s);
 
   function save(e) {
     e.preventDefault();
-    setState((st) => ({ ...st, user: { ...st.user, name: name.trim() || st.user.name, department, role: role.trim(), character }, org: { ...st.org, name: orgName.trim() } }));
+    setState((st) => ({ ...st, user: { ...st.user, name: name.trim() || st.user.name, department, role: role.trim(), character, typingGames }, org: { ...st.org, name: orgName.trim() } }));
     setSaved(true);
     setTimeout(() => setSaved(false), 1800);
   }
@@ -73,6 +74,15 @@ export default function Me() {
           </select>
         </div>
         <div className="field"><label htmlFor="me-role">What do you do?</label><input id="me-role" value={role} onChange={(e) => setRole(e.target.value)} /></div>
+        <div className="field">
+          <label htmlFor="me-typing">Typing games in daily sessions</label>
+          <select id="me-typing" value={typingGames} onChange={(e) => setTypingGames(e.target.value)}>
+            <option value="auto">Automatic (computers only)</option>
+            <option value="on">Always include (I use a keyboard)</option>
+            <option value="off">Never include</option>
+          </select>
+          <span className="tiny muted">Changes apply from tomorrow if you've already seen today's games.</span>
+        </div>
         <div className="field"><span className="label">Character</span><CharacterPicker value={character} onChange={setCharacter} /></div>
         <button type="submit" className="btn btn-primary btn-block">{saved ? 'Saved ✓' : 'Save profile'}</button>
       </form>

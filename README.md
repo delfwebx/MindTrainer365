@@ -22,7 +22,7 @@ npm run build    # production build in dist/
 | Rule | Detail |
 | --- | --- |
 | Sessions | 5 games, 10 minutes, one session per day |
-| Game mix | Weighted by department, and tilted by what you say you do (writers get more vocabulary, analysts more maths) |
+| Game mix | 5 games picked at random each day, each from a different skill area. Typing games only on computers (change it in **Me**) |
 | Difficulty | Each level is about 7% harder. Average 55+ moves you up a level, under 35 eases you down one |
 | Speed bonus | Finish early with an average of 50+ to earn bonus points (scaled by your score) |
 | Time bank | Seconds saved go into a bank (max 5 minutes). If the clock runs out, the bank adds up to 60 seconds at a time |

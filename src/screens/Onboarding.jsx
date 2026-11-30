@@ -44,7 +44,7 @@ export default function Onboarding() {
       <div className="field">
         <label htmlFor="role">What do you do?</label>
         <input id="role" value={role} onChange={(e) => setRole(e.target.value)} placeholder="e.g. I write and send email campaigns" />
-        <span className="tiny muted">We use this to tilt your games: writers get more vocabulary, analysts more numbers.</span>
+        <span className="tiny muted">Optional. Helps your organisation understand who is training.</span>
       </div>
       <div className="field">
         <label htmlFor="org">Organisation (optional)</label>

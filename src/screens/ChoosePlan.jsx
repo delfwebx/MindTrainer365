@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { getState, setState } from '../engine/store.js';
-import { PLANS, SKILLS, DEPARTMENTS, planInfo } from '../engine/config.js';
-import { mixPercentages, startPlan, activePlan } from '../engine/progress.js';
-import { TopBar, Bar } from '../components/ui.jsx';
+import { PLANS, planInfo } from '../engine/config.js';
+import { startPlan, activePlan } from '../engine/progress.js';
+import { TopBar } from '../components/ui.jsx';
 import { go } from '../nav.js';
 
 export function PlanPicker({ value, onChange }) {
@@ -18,18 +18,11 @@ export function PlanPicker({ value, onChange }) {
   );
 }
 
-export function MixCard({ user }) {
-  const mix = mixPercentages(user).slice(0, 5);
+export function HowItWorks() {
   return (
-    <div className="card stack-10">
-      <div className="row-between"><strong>Your daily mix</strong><span className="tiny muted">Tuned for {DEPARTMENTS[user?.department]?.name || 'you'}</span></div>
-      {mix.map((m) => (
-        <div key={m.skill} className="mix-row">
-          <span className="mix-name">{SKILLS[m.skill].name}</span>
-          <Bar pct={m.pct * 3} />
-          <span className="mix-pct">{m.pct}%</span>
-        </div>
-      ))}
+    <div className="card stack-8">
+      <strong>How your daily session works</strong>
+      <span className="small muted">Five games a day, picked at random from eight skill areas: memory, maths, logic, patterns, vocabulary, focus, calm, and typing when you're on a computer. The games get harder as your level goes up.</span>
     </div>
   );
 }
@@ -52,7 +45,7 @@ export default function ChoosePlan() {
       {!current && <div className="progress-line"><div style={{ width: '100%' }} /></div>}
       <p className="muted small">One 10-minute session a day. Each day gets a little harder.</p>
       <PlanPicker value={days} onChange={setDays} />
-      <MixCard user={s.user} />
+      <HowItWorks />
       <div className="card dark stack-4">
         <strong>{days} days, {days} sessions, {days * 5} activities</strong>
         <span className="accent small">Finish it to earn the {info.tier} certificate and a {info.tier.toLowerCase()}-sized tree</span>

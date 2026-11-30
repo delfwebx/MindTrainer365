@@ -8,6 +8,7 @@ import { gameById } from '../engine/catalog.js';
 import { weekdayShort } from '../engine/dates.js';
 import { Character, Tree, Icon, OrgLogo } from '../components/art.jsx';
 import { Stat, formatTime } from '../components/ui.jsx';
+import { typingEnabled } from '../device.js';
 
 const MOODS = [
   { v: 1, label: 'Low', color: '#F6F4EC' },
@@ -31,7 +32,7 @@ export default function Home() {
   const stage = treeStage(progress);
   const health = treeHealth(s, plan);
   const strip = weekStrip(s);
-  const games = pickGames(s);
+  const games = pickGames(s, undefined, { keyboard: typingEnabled(s.user) });
   const played = doneToday(s);
   const t = today(s);
   const mood = s.moods[t];

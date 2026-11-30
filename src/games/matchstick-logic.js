@@ -18,7 +18,7 @@ function symbolsOf(eq) {
 function segsOf(sym, isOp) {
   return isOp ? OP_SEGS[sym] : DIGIT_SEGS[sym];
 }
-function symFromSegs(segs, isOp) {
+export function symFromSegs(segs, isOp) {
   const key = sortSegs(segs);
   if (isOp) return OP_BY_SEGS[key] ?? null;
   const d = DIGIT_BY_SEGS[key];
@@ -105,4 +105,16 @@ export function makePuzzle(rand = Math.random) {
     return { eq, answer, options };
   }
   return { eq: { a: 6, op: '+', b: 4, c: 4 }, answer: { a: 0, op: '+', b: 4, c: 4 }, options: [] };
+}
+
+// For the hands-on version: the sticks lit in each position of "a op b = c".
+export function segsForEquation(eq) {
+  return [DIGIT_SEGS[eq.a], OP_SEGS[eq.op], DIGIT_SEGS[eq.b], DIGIT_SEGS[eq.c]];
+}
+
+// Reads the sticks back as an equation, or null if any position isn't a real digit or sign.
+export function equationFromSegs(list) {
+  const syms = list.map((segs, i) => symFromSegs(segs, i === 1));
+  if (syms.some((x) => x === null)) return null;
+  return { a: Number(syms[0]), op: syms[1], b: Number(syms[2]), c: Number(syms[3]) };
 }

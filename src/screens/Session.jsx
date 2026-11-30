@@ -7,6 +7,7 @@ import { GAME_COMPONENTS } from '../games/index.js';
 import { Icon, Character } from '../components/art.jsx';
 import { formatTime } from '../components/ui.jsx';
 import { go } from '../nav.js';
+import { typingEnabled } from '../device.js';
 
 export const lastSummary = { current: null };
 
@@ -14,7 +15,7 @@ const CHEERS = ['Nice pace!', 'Keep it rolling.', 'Your tree is loving this.', '
 
 export default function Session() {
   const s0 = getState();
-  const [games] = useState(() => pickGames(s0));
+  const [games] = useState(() => pickGames(s0, undefined, { keyboard: typingEnabled(s0.user) }));
   const [phase, setPhase] = useState(doneToday(s0) ? 'already' : 'intro');
   const [idx, setIdx] = useState(0);
   const [results, setResults] = useState([]);
