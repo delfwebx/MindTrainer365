@@ -46,7 +46,7 @@ export default function Orchard() {
         <div className="size-guide">
           {PLANS.map((p) => (
             <div key={p.days} className="size-col">
-              <Tree stage={4} days={p.days} width={Math.round(26 + p.treeScale * 34)} height={Math.round(26 + p.treeScale * 34)} label={`${p.days}-day tree`} />
+              <Tree stage={4} days={p.days} width={Math.round(20 + p.treeScale * 26)} height={Math.round(20 + p.treeScale * 26)} label={`${p.days}-day tree`} />
               <span className="tiny"><strong>{p.days}d</strong><br />{p.tier}</span>
             </div>
           ))}

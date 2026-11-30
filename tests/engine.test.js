@@ -103,3 +103,14 @@ test('today honours the testing clock offset', () => {
   const s = initialState();
   assert.notEqual(today(s), today({ ...s, clockOffset: 1 }));
 });
+
+test('a 5-day challenge is the shortest and completes after 5 sessions', () => {
+  let s = startPlan({ ...initialState(), user }, 5);
+  let summary;
+  for (let i = 0; i < 5; i += 1) {
+    ({ state: s, summary } = play(s));
+    if (i < 4) s = nextDay(s);
+  }
+  assert.ok(summary.planCompleted);
+  assert.equal(summary.planCompleted.tier, 'Sprout');
+});

@@ -31,6 +31,7 @@ export const DEPARTMENTS = {
 
 // Longer plans earn a bigger tree and a higher certificate tier.
 export const PLANS = [
+  { days: 5, tier: 'Sprout', treeScale: 0.35 },
   { days: 10, tier: 'Seedling', treeScale: 0.45 },
   { days: 30, tier: 'Sapling', treeScale: 0.6 },
   { days: 60, tier: 'Grove', treeScale: 0.72 },

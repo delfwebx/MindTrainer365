@@ -27,7 +27,7 @@ npm run build    # production build in dist/
 | Speed bonus | Finish early with an average of 50+ to earn bonus points (scaled by your score) |
 | Time bank | Seconds saved go into a bank (max 5 minutes). If the clock runs out, the bank adds up to 60 seconds at a time |
 | Missed days | Recorded in your history. 1 to 2 in a row: tree wilts. 3+ in a row: tree droops and stops growing. 2 sessions in a row brings it back (Comeback Kid badge) |
-| Challenges | 10 (Seedling), 30 (Sapling), 60 (Grove), 90 (Woodland), 180 (Forest), 365 (Evergreen) days. Longer challenge, bigger tree, higher certificate |
+| Challenges | 5 (Sprout), 10 (Seedling), 30 (Sapling), 60 (Grove), 90 (Woodland), 180 (Forest), 365 (Evergreen) days. Longer challenge, bigger tree, higher certificate |
 | After a challenge | Keep your level into the next challenge, or start fresh at Level 1 |
 | Orchard | Every finished challenge plants a tree. More trees, more achievements |
 | Forest | Your department grove and the whole organisation forest (sample colleagues for now) |

@@ -6,7 +6,7 @@ export function artUrl(path) {
   return ART[`../assets/art/${path}.svg`];
 }
 
-const CHALLENGE_ART = { 10: 'tree-10d-seedling', 30: 'tree-30d-sapling', 60: 'tree-60d-grove', 90: 'tree-90d-woodland', 180: 'tree-180d-forest', 365: 'tree-365d-evergreen' };
+const CHALLENGE_ART = { 5: 'tree-10d-seedling', 10: 'tree-10d-seedling', 30: 'tree-30d-sapling', 60: 'tree-60d-grove', 90: 'tree-90d-woodland', 180: 'tree-180d-forest', 365: 'tree-365d-evergreen' };
 const STAGE_FILES = ['0-seed', '1-sprout', '2-sapling', '3-young-tree', '4-tree'];
 
 export function Character({ id, size = 48 }) {
@@ -42,7 +42,7 @@ export function Tree({ stage = 4, health = 'thriving', days, scale = 1, width = 
     ? `trees-by-challenge/${CHALLENGE_ART[days] || CHALLENGE_ART[30]}`
     : `trees/tree-${STAGE_FILES[stage] || STAGE_FILES[4]}-${health}`;
   const size = Math.min(width, height);
-  const k = 1;
+  const k = stage === 4 && days === 5 ? 0.78 : 1; // the 5-day tree is a smaller copy of the 10-day one
   return (
     <span className={`tree-art tree-${health}`} style={{ width, height }} role="img" aria-label={label || 'Your tree'}>
       <img src={artUrl(file)} width={Math.round(size * k)} height={Math.round(size * k)} alt="" />

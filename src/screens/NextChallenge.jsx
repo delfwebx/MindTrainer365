@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useAppState, setState } from '../engine/store.js';
 import { lastCompletedPlan, startPlan, completedPlans } from '../engine/progress.js';
-import { planInfo } from '../engine/config.js';
+import { planInfo, PLANS } from '../engine/config.js';
 import { Tree } from '../components/art.jsx';
 import { PlanPicker } from './ChoosePlan.jsx';
 import { go } from '../nav.js';
@@ -10,7 +10,7 @@ export default function NextChallenge() {
   const s = useAppState();
   const last = lastCompletedPlan(s);
   const [mode, setMode] = useState('continue');
-  const longer = last ? [10, 30, 60, 90, 180, 365].find((d) => d > last.days) || 365 : 30;
+  const longer = last ? PLANS.map((p) => p.days).find((d) => d > last.days) || 365 : 30;
   const [days, setDays] = useState(longer);
   const treeNo = completedPlans(s).length + 1;
   const info = planInfo(days);
