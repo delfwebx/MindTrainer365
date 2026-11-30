@@ -3,6 +3,9 @@ import { useAppState } from './engine/store.js';
 import { activePlan, completedPlans } from './engine/progress.js';
 import { Icon } from './components/art.jsx';
 import { go } from './nav.js';
+import { useAuth } from './cloud/sync.js';
+import { Brand, Tree } from './components/art.jsx';
+import ResetPassword from './screens/ResetPassword.jsx';
 
 import Welcome from './screens/Welcome.jsx';
 import SignUp from './screens/SignUp.jsx';
@@ -60,9 +63,10 @@ function BottomNav({ current }) {
 }
 
 // Decides where a player belongs when they open a page they can't use yet.
-function gate(s, name) {
-  const open = ['welcome', 'signup', 'login'];
-  if (!s.user || s.user.signedOut) return open.includes(name) ? name : 'welcome';
+function gate(s, name, auth) {
+  const open = ['welcome', 'signup', 'login', 'forgot'];
+  if (auth.recovery) return 'reset';
+  if (auth.status !== 'signedIn' || !s.user) return open.includes(name) ? name : 'welcome';
   if (!s.user.department) return 'onboarding';
   if (open.includes(name)) return 'home';
   const plan = activePlan(s);
@@ -75,16 +79,31 @@ function gate(s, name) {
 export default function App() {
   const s = useAppState();
   const route = useRoute();
-  const target = gate(s, route.name);
+  const auth = useAuth();
+  const target = auth.status === 'loading' || auth.status === 'syncing' ? null : gate(s, route.name, auth);
 
   useEffect(() => {
-    if (target !== route.name) go(target);
+    if (target && target !== route.name) go(target);
   }, [target, route.name]);
+
+  if (!target) {
+    return (
+      <div className="app">
+        <main className="screen"><div className="page center splash">
+          <Brand />
+          <Tree stage={2} width={160} height={140} />
+          <p className="muted small" role="status">{auth.status === 'syncing' ? 'Loading your trees…' : 'Starting up…'}</p>
+        </div></main>
+      </div>
+    );
+  }
 
   const screens = {
     welcome: <Welcome />,
     signup: <SignUp mode="signup" provider={route.param} />,
     login: <SignUp mode="login" />,
+    forgot: <SignUp mode="forgot" />,
+    reset: <ResetPassword />,
     onboarding: <Onboarding />,
     plan: <ChoosePlan />,
     home: <Home />,

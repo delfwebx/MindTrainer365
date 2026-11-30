@@ -4,6 +4,8 @@ import { DEPARTMENTS, CHARACTERS } from '../engine/config.js';
 import { Character } from '../components/art.jsx';
 import { TopBar } from '../components/ui.jsx';
 import { go } from '../nav.js';
+import { joinOrg } from '../cloud/sync.js';
+import { friendlyError } from '../cloud/client.js';
 
 export function CharacterPicker({ value, onChange }) {
   return (
@@ -23,11 +25,25 @@ export default function Onboarding() {
   const [department, setDepartment] = useState(u.department || 'marketing');
   const [role, setRole] = useState(u.role || '');
   const [character, setCharacter] = useState(u.character || 'pip');
-  const [orgName, setOrgName] = useState(getState().org?.name || '');
+  const [code, setCode] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
 
-  function next(e) {
+  async function next(e) {
     e.preventDefault();
-    setState((s) => ({ ...s, user: { ...s.user, department, role: role.trim(), character }, org: { ...s.org, name: orgName.trim() } }));
+    setError('');
+    setState((s) => ({ ...s, user: { ...s.user, department, role: role.trim(), character } }));
+    if (code.trim()) {
+      setBusy(true);
+      try {
+        await joinOrg(code.trim());
+      } catch (err) {
+        setBusy(false);
+        setError(friendlyError(err));
+        return;
+      }
+      setBusy(false);
+    }
     go('plan');
   }
 
@@ -47,14 +63,16 @@ export default function Onboarding() {
         <span className="tiny muted">Optional. Helps your organisation understand who is training.</span>
       </div>
       <div className="field">
-        <label htmlFor="org">Organisation (optional)</label>
-        <input id="org" value={orgName} onChange={(e) => setOrgName(e.target.value)} placeholder="Leave blank if you're training on your own" />
+        <label htmlFor="code">Organisation join code (optional)</label>
+        <input id="code" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="e.g. 7F3K2Q" autoCapitalize="characters" autoComplete="off" maxLength={12} />
+        <span className="tiny muted">Training with your workplace? Your admin can give you a code. You can also add it later in Me.</span>
       </div>
       <div className="field">
         <span className="label">Pick your character</span>
         <CharacterPicker value={character} onChange={setCharacter} />
       </div>
-      <button type="submit" className="btn btn-primary btn-block mt-auto">Continue</button>
+      {error && <p className="error" role="alert">{error}</p>}
+      <button type="submit" className="btn btn-primary btn-block mt-auto" disabled={busy}>{busy ? 'Joining…' : 'Continue'}</button>
     </form>
   );
 }

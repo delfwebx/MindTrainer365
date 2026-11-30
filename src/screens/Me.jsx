@@ -1,13 +1,15 @@
 import { useState } from 'react';
-import { useAppState, setState, resetAll } from '../engine/store.js';
+import { useAppState, setState } from '../engine/store.js';
 import { DEPARTMENTS } from '../engine/config.js';
-import { today, activePlan, doneToday } from '../engine/progress.js';
+import { today, activePlan, doneToday, initialState } from '../engine/progress.js';
 import { prettyDate } from '../engine/dates.js';
 import { nextDay, autoPlayToday, finishPlan } from '../engine/testing.js';
 import { CharacterPicker } from './Onboarding.jsx';
 import { TopBar } from '../components/ui.jsx';
 import { OrgLogo } from '../components/art.jsx';
 import { go } from '../nav.js';
+import { useAuth, signOut, createOrg, joinOrg, leaveOrg, newJoinCode, updateOrg } from '../cloud/sync.js';
+import { friendlyError } from '../cloud/client.js';
 
 function shrinkImage(file) {
   return new Promise((resolve, reject) => {
@@ -31,38 +33,114 @@ function shrinkImage(file) {
   });
 }
 
+function OrgCard({ s }) {
+  const org = s.org || {};
+  const [code, setCode] = useState('');
+  const [newName, setNewName] = useState('');
+  const [orgName, setOrgName] = useState(org.name || '');
+  const [busy, setBusy] = useState('');
+  const [error, setError] = useState('');
+  const [note, setNote] = useState('');
+
+  async function run(label, fn) {
+    setBusy(label); setError(''); setNote('');
+    try { await fn(); } catch (err) { setError(friendlyError(err)); } finally { setBusy(''); }
+  }
+
+  async function onLogo(e) {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    await run('logo', async () => updateOrg({ logo: await shrinkImage(f) }));
+  }
+
+  if (!org.id) {
+    return (
+      <section className="card stack-12">
+        <strong>Organisation</strong>
+        <span className="small muted">Join your workplace to grow a shared forest with your colleagues.</span>
+        <div className="answer-row">
+          <label htmlFor="join-code" className="sr-only">Join code</label>
+          <input id="join-code" className="answer-input" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="Join code" autoComplete="off" maxLength={12} />
+          <button type="button" className="btn btn-primary" disabled={!code.trim() || !!busy} onClick={() => run('join', () => joinOrg(code.trim()))}>{busy === 'join' ? 'Joining…' : 'Join'}</button>
+        </div>
+        <div className="divider">or start one</div>
+        <div className="answer-row">
+          <label htmlFor="new-org" className="sr-only">Organisation name</label>
+          <input id="new-org" className="answer-input" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Organisation name" maxLength={120} />
+          <button type="button" className="btn btn-outline" disabled={!newName.trim() || !!busy} onClick={() => run('create', () => createOrg(newName.trim()))}>{busy === 'create' ? 'Creating…' : 'Create'}</button>
+        </div>
+        <span className="tiny muted">Creating one makes you its admin. You'll get a join code to share.</span>
+        {error && <p className="error" role="alert">{error}</p>}
+      </section>
+    );
+  }
+
+  return (
+    <section className="card stack-12">
+      <div className="row-between"><strong>Organisation</strong>{org.isAdmin && <span className="chip-tag">Admin</span>}</div>
+      <div className="row gap-10">
+        {org.logo ? <OrgLogo org={org} /> : <span className="logo-slot">{org.isAdmin ? 'ADD LOGO' : 'NO LOGO'}</span>}
+        <span className="grow strong">{org.name}</span>
+      </div>
+      {org.isAdmin && (
+        <>
+          <div className="row gap-10 wrap">
+            <label className="btn btn-outline btn-small file-btn">
+              {busy === 'logo' ? 'Uploading…' : org.logo ? 'Change logo' : 'Upload logo'}
+              <input type="file" accept="image/*" onChange={onLogo} className="sr-only" />
+            </label>
+            {org.logo && <button type="button" className="btn btn-ghost btn-small" onClick={() => run('logo', () => updateOrg({ logo: null }))}>Remove logo</button>}
+          </div>
+          <div className="answer-row">
+            <label htmlFor="org-name" className="sr-only">Organisation name</label>
+            <input id="org-name" className="answer-input" value={orgName} onChange={(e) => setOrgName(e.target.value)} maxLength={120} />
+            <button type="button" className="btn btn-outline" disabled={!orgName.trim() || orgName.trim() === org.name || !!busy} onClick={() => run('name', () => updateOrg({ name: orgName.trim() }))}>Rename</button>
+          </div>
+          <div className="join-code-box">
+            <span className="tiny muted">Join code for colleagues</span>
+            <span className="join-code">{org.joinCode}</span>
+            <div className="row gap-10 wrap">
+              <button type="button" className="btn btn-soft btn-small" onClick={() => { navigator.clipboard?.writeText(org.joinCode).then(() => setNote('Code copied.')).catch(() => setNote(`Your code is ${org.joinCode}`)); }}>Copy code</button>
+              <button type="button" className="btn btn-ghost btn-small" disabled={!!busy} onClick={() => { if (window.confirm('Make a new code? The old one will stop working for new joiners.')) run('code', newJoinCode); }}>New code</button>
+            </div>
+          </div>
+          <a className="btn btn-primary btn-block" href="#/org">Open organisation dashboard</a>
+        </>
+      )}
+      {note && <p className="small green" role="status">{note}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
+      <button type="button" className="btn btn-ghost btn-small" disabled={!!busy} onClick={() => { if (window.confirm(`Leave ${org.name}? Your progress stays with you.`)) run('leave', leaveOrg); }}>Leave organisation</button>
+    </section>
+  );
+}
+
+function SyncStatus() {
+  const auth = useAuth();
+  const text = auth.sync === 'saving' ? 'Saving…' : auth.sync === 'error' ? `Not saved yet: ${auth.error} We'll keep trying.` : auth.syncedAt ? 'All progress saved to your account.' : 'Signed in.';
+  return <span className={auth.sync === 'error' ? 'tiny error' : 'tiny muted'} role="status">{text}</span>;
+}
+
 export default function Me() {
   const s = useAppState();
   const [name, setName] = useState(s.user.name);
   const [department, setDepartment] = useState(s.user.department);
   const [role, setRole] = useState(s.user.role || '');
   const [character, setCharacter] = useState(s.user.character);
-  const [orgName, setOrgName] = useState(s.org?.name || '');
   const [typingGames, setTypingGames] = useState(s.user.typingGames || 'auto');
   const [saved, setSaved] = useState(false);
   const plan = activePlan(s);
 
   function save(e) {
     e.preventDefault();
-    setState((st) => ({ ...st, user: { ...st.user, name: name.trim() || st.user.name, department, role: role.trim(), character, typingGames }, org: { ...st.org, name: orgName.trim() } }));
+    setState((st) => ({ ...st, user: { ...st.user, name: name.trim() || st.user.name, department, role: role.trim(), character, typingGames } }));
     setSaved(true);
     setTimeout(() => setSaved(false), 1800);
-  }
-
-  async function onLogo(e) {
-    const f = e.target.files?.[0];
-    if (!f) return;
-    try {
-      const logo = await shrinkImage(f);
-      setState((st) => ({ ...st, org: { ...st.org, logo } }));
-    } catch {
-      window.alert('Could not read that image. Try a PNG or JPG.');
-    }
   }
 
   return (
     <div className="page">
       <TopBar title="Me" sub={s.user.email} />
+      <SyncStatus />
 
       <form className="card stack-12" onSubmit={save}>
         <strong>Profile</strong>
@@ -87,19 +165,7 @@ export default function Me() {
         <button type="submit" className="btn btn-primary btn-block">{saved ? 'Saved ✓' : 'Save profile'}</button>
       </form>
 
-      <section className="card stack-12">
-        <strong>Organisation</strong>
-        <div className="field"><label htmlFor="me-org">Organisation name</label><input id="me-org" value={orgName} onChange={(e) => setOrgName(e.target.value)} onBlur={() => setState((st) => ({ ...st, org: { ...st.org, name: orgName.trim() } }))} placeholder="Optional" /></div>
-        <div className="row gap-10">
-          {s.org?.logo ? <OrgLogo org={s.org} /> : <span className="logo-slot">ORG LOGO</span>}
-          <label className="btn btn-outline btn-small file-btn">
-            Upload logo
-            <input type="file" accept="image/*" onChange={onLogo} className="sr-only" />
-          </label>
-          {s.org?.logo && <button type="button" className="btn btn-ghost btn-small" onClick={() => setState((st) => ({ ...st, org: { ...st.org, logo: '' } }))}>Remove</button>}
-        </div>
-        <a className="btn btn-outline btn-block" href="#/org">Open organisation dashboard (demo)</a>
-      </section>
+      <OrgCard key={s.org?.id || 'none'} s={s} />
 
       <section className="card stack-10">
         <strong>Challenge</strong>
@@ -109,7 +175,7 @@ export default function Me() {
 
       <section className="card stack-10 test-tools">
         <strong>Testing tools</strong>
-        <span className="tiny muted">Pretend time passes so you can test streaks, wilting, levels and certificates. Today is {prettyDate(today(s))}{s.clockOffset ? ` (${s.clockOffset} days ahead)` : ''}.</span>
+        <span className="tiny muted">Pretend time passes so you can test streaks, wilting, levels and certificates. Today is {prettyDate(today(s))}{s.clockOffset ? ` (${s.clockOffset} days ahead)` : ''}. These change your real saved progress.</span>
         <div className="grid-2">
           <button type="button" className="btn btn-soft btn-small" onClick={() => setState((st) => nextDay(st))}>Next day</button>
           <button type="button" className="btn btn-soft btn-small" onClick={() => setState((st) => nextDay(st, 4))}>Skip 3 days</button>
@@ -121,8 +187,8 @@ export default function Me() {
       </section>
 
       <div className="stack-10">
-        <button type="button" className="btn btn-ghost btn-block" onClick={() => { setState((st) => ({ ...st, user: { ...st.user, signedOut: true } })); go('welcome'); }}>Sign out</button>
-        <button type="button" className="btn btn-danger btn-block" onClick={() => { if (window.confirm('Delete your test account and all progress on this device?')) { resetAll(); go('welcome'); } }}>Reset everything</button>
+        <button type="button" className="btn btn-outline btn-block" onClick={async () => { await signOut(); go('welcome'); }}>Sign out</button>
+        <button type="button" className="btn btn-danger btn-block" onClick={() => { if (window.confirm('Start over? This deletes all your trees, sessions and badges from your account. Your profile and organisation stay.')) setState((st) => ({ ...initialState(), user: st.user, org: st.org })); }}>Reset my progress</button>
       </div>
     </div>
   );

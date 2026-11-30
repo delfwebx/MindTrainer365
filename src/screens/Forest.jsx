@@ -1,18 +1,19 @@
 import { useState } from 'react';
 import { useAppState } from '../engine/store.js';
 import { DEPARTMENTS } from '../engine/config.js';
-import { demoPeople, meInForest, deptSummary } from '../engine/demo.js';
+import { deptSummary } from '../engine/demo.js';
+import { useOrgPeople } from '../cloud/useOrg.js';
 import { MiniTree, OrgLogo } from '../components/art.jsx';
 import { TopBar, Stat } from '../components/ui.jsx';
 
 export default function Forest() {
   const s = useAppState();
   const [tab, setTab] = useState('dept');
-  const me = meInForest(s);
-  const people = [...demoPeople(s.org?.name || 'Demo'), me];
+  const { real, loading, error, people } = useOrgPeople(s);
+  const me = people.find((p) => p.me);
   const mine = people.filter((p) => p.dept === me.dept);
   const shown = tab === 'dept' ? mine : people;
-  const healthy = Math.round((shown.filter((p) => p.health === 'thriving' || p.health === 'revived').length / shown.length) * 100);
+  const healthy = shown.length ? Math.round((shown.filter((p) => p.health === 'thriving' || p.health === 'revived').length / shown.length) * 100) : 0;
   const groves = deptSummary(people).sort((a, b) => b.healthyPct - a.healthyPct);
   const gardeners = [...mine].sort((a, b) => b.gain - a.gain);
   const myRank = gardeners.findIndex((p) => p.me) + 1;
@@ -55,15 +56,21 @@ export default function Forest() {
         {(tab === 'dept' ? gardeners.slice(0, 5) : groves.slice(0, 6)).map((r, i) => (
           <div key={r.id || r.dept} className={r.me ? 'rank-row me' : 'rank-row'}>
             <span className="rank-n">{i + 1}</span>
-            <span className="grow strong">{r.name}</span>
-            <span className="green strong">{tab === 'dept' ? `+${r.gain}` : `${r.healthyPct}%`}</span>
+            <span className="grow strong">{r.me ? `${r.name} (you)` : r.name}</span>
+            <span className="green strong">{tab === 'dept' ? `${r.gain >= 0 ? '+' : ''}${r.gain}` : `${r.healthyPct}%`}</span>
           </div>
         ))}
         {tab === 'dept' && myRank > 5 && (
-          <div className="rank-row me"><span className="rank-n">{myRank}</span><span className="grow strong">You</span><span className="green strong">+{me.gain}</span></div>
+          <div className="rank-row me"><span className="rank-n">{myRank}</span><span className="grow strong">You</span><span className="green strong">{me.gain >= 0 ? '+' : ''}{me.gain}</span></div>
         )}
       </section>
-      <p className="tiny muted">Colleagues shown here are sample data for testing. Real colleagues appear once organisation accounts are switched on.</p>
+      {loading && <p className="tiny muted" role="status">Loading your colleagues…</p>}
+      {error && <p className="error" role="alert">{error}</p>}
+      {real ? (
+        <p className="tiny muted">Score growth compares each person's latest sessions with their first ones. Moods are never shown here.</p>
+      ) : (
+        <p className="tiny muted">These colleagues are sample data. Join or create an organisation in <a className="link" href="#/me">Me</a> to see your real forest.</p>
+      )}
     </div>
   );
 }

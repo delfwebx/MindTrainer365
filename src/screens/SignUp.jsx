@@ -1,83 +1,104 @@
 import { useState } from 'react';
-import { getState, setState } from '../engine/store.js';
 import { go } from '../nav.js';
 import { TopBar } from '../components/ui.jsx';
+import { Icon } from '../components/art.jsx';
+import { PROVIDERS, friendlyError } from '../cloud/client.js';
+import { signUp, logIn, sendReset, socialSignIn } from '../cloud/sync.js';
 
-async function hash(text) {
-  try {
-    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-    return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
-  } catch {
-    return `plain:${text.length}`;
-  }
-}
+const LABEL = { google: 'Google', facebook: 'Facebook' };
 
 export default function SignUp({ mode, provider }) {
   const social = provider === 'google' || provider === 'facebook';
-  const existing = getState().user;
-  const [name, setName] = useState(mode === 'login' ? '' : '');
-  const [email, setEmail] = useState(mode === 'login' ? existing?.email || '' : '');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState('');
 
   async function submit(e) {
     e.preventDefault();
     setError('');
     const mail = email.trim().toLowerCase();
     if (!/^\S+@\S+\.\S+$/.test(mail)) { setError('Please enter a valid email address.'); return; }
-
-    if (mode === 'login') {
-      const u = getState().user;
-      if (!u || u.email !== mail) { setError('No account with that email on this device yet. Sign up instead.'); return; }
-      if (u.passHash && u.passHash !== (await hash(password))) { setError('That password does not match.'); return; }
-      setState((s) => ({ ...s, user: { ...s.user, signedOut: false } }));
-      go('home');
-      return;
+    if (mode === 'signup' && !name.trim()) { setError('Please tell us your name.'); return; }
+    if (mode !== 'forgot' && password.length < 6) { setError('Use at least 6 characters for your password.'); return; }
+    setBusy(true);
+    try {
+      if (mode === 'signup') {
+        const { needsConfirm } = await signUp({ name: name.trim(), email: mail, password });
+        if (needsConfirm) setDone(`Almost there! We sent a confirmation link to ${mail}. Open it on this device, then you're in.`);
+        else go('onboarding');
+      } else if (mode === 'login') {
+        await logIn({ email: mail, password });
+        go('home');
+      } else {
+        await sendReset(mail);
+        setDone(`If ${mail} has an account, a reset link is on its way. Open it on this device to choose a new password.`);
+      }
+    } catch (err) {
+      setError(friendlyError(err));
+    } finally {
+      setBusy(false);
     }
-
-    if (!name.trim()) { setError('Please tell us your name.'); return; }
-    if (!social && password.length < 6) { setError('Use at least 6 characters for your password.'); return; }
-    const passHash = social ? '' : await hash(password);
-    const prev = getState().user;
-    if (prev && prev.email !== mail && !window.confirm('This device already has a different test account. Replace it and its progress?')) return;
-    setState((s) => {
-      const keep = prev && prev.email === mail;
-      const base = keep ? s : { ...s, plans: [], sessions: [], badges: {}, moods: {}, notes: [], level: 1, timeBank: 0 };
-      return { ...base, user: { ...(keep ? s.user : {}), name: name.trim(), email: mail, provider: social ? provider : 'email', passHash, signedOut: false, joinedOn: new Date().toISOString() } };
-    });
-    go('onboarding');
   }
 
-  const title = mode === 'login' ? 'Welcome back' : social ? `Continue with ${provider === 'google' ? 'Google' : 'Facebook'}` : 'Create your account';
+  const title = mode === 'login' ? 'Welcome back' : mode === 'forgot' ? 'Reset your password' : 'Create your account';
+
+  if (done) {
+    return (
+      <div className="page">
+        <TopBar back="welcome" title={mode === 'forgot' ? 'Check your email' : 'Confirm your email'} />
+        <div className="notice">{done}</div>
+        <a className="btn btn-outline btn-block" href="#/login">Back to log in</a>
+      </div>
+    );
+  }
+
   return (
     <div className="page">
       <TopBar back="welcome" title={title} />
-      {social && (
-        <div className="notice">
-          Real {provider === 'google' ? 'Google' : 'Facebook'} sign-in arrives with accounts in phase 2. For testing, we'll set up a profile on this device with your name and email.
+      {social && !PROVIDERS[provider] && (
+        <div className="notice">{LABEL[provider]} sign-in is being switched on. For now, create your account with your email. You can still use the same email later.</div>
+      )}
+      {mode === 'signup' && (
+        <div className="stack-10">
+          {['google', 'facebook'].filter((p) => PROVIDERS[p]).map((p) => (
+            <button key={p} type="button" className="btn btn-outline btn-block" onClick={() => socialSignIn(p).catch((err) => setError(friendlyError(err)))}>
+              <Icon name={p} size={20} />Continue with {LABEL[p]}
+            </button>
+          ))}
         </div>
       )}
       <form className="stack-16" onSubmit={submit} noValidate>
-        {mode !== 'login' && (
+        {mode === 'signup' && (
           <div className="field">
             <label htmlFor="name">Your name</label>
             <input id="name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
           </div>
         )}
         <div className="field">
-          <label htmlFor="email">{mode === 'login' ? 'Email' : 'Work or personal email'}</label>
+          <label htmlFor="email">Email</label>
           <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
         </div>
-        {!social && (
+        {mode !== 'forgot' && (
           <div className="field">
             <label htmlFor="pw">Password</label>
             <input id="pw" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} />
+            {mode === 'signup' && <span className="tiny muted">At least 6 characters.</span>}
           </div>
         )}
         {error && <p className="error" role="alert">{error}</p>}
-        <button type="submit" className="btn btn-primary btn-block">{mode === 'login' ? 'Log in' : 'Continue'}</button>
+        <button type="submit" className="btn btn-primary btn-block" disabled={busy}>
+          {busy ? 'Please wait…' : mode === 'login' ? 'Log in' : mode === 'forgot' ? 'Send reset link' : 'Create account'}
+        </button>
       </form>
-      <p className="tiny muted mt-auto">This test version keeps everything on this device only. Nothing is sent anywhere.</p>
+      <div className="stack-8 center">
+        {mode === 'login' && <a className="link small" href="#/forgot">Forgot your password?</a>}
+        {mode === 'login' && <p className="small muted">New here? <a className="link" href="#/signup">Create an account</a></p>}
+        {mode === 'signup' && <p className="small muted">Already have an account? <a className="link" href="#/login">Log in</a></p>}
+      </div>
+      <p className="tiny muted mt-auto">Your progress is saved to your account, so you can pick up on any phone or computer.</p>
     </div>
   );
 }

@@ -2,7 +2,7 @@
 
 Ten minutes a day of brain games, tuned to the work you do. Every day you play five short games (memory, maths, logic, patterns, vocabulary, typing, focus and a calm breather), and a seed grows into a tree. Miss a day and the tree wilts. Finish a challenge and the tree is planted in your orchard, with a certificate to prove it.
 
-This is the **playable test version (phase 1)**. Everything is saved in the browser on the device you use. Sign-in with Google or Facebook, shared organisation data and real colleagues arrive in phase 2.
+Accounts and progress are stored in Supabase (phase 2): sign in on any device and your trees are there. Organisations get a join code, a shared forest and an admin dashboard with a CSV export. Google and Facebook sign-in switch on once they are configured in Supabase (see `PROVIDERS` in `src/cloud/client.js`).
 
 ## Try it
 
@@ -55,9 +55,15 @@ src/
 tests/         node tests for the rules
 ```
 
-## Phase 2 (planned)
+## Backend (Supabase)
 
-- Real accounts: Google, Facebook and email sign-in (Supabase)
-- Organisations: invite codes, real colleagues in the forest, admin dashboard with live data and exports
+- `supabase/schema.sql` creates every table, security rule and function. It is safe to run again.
+- Who sees what: your game history and mood only you; your forest tree, name and stats your organisation; mood averages only for groups of 5+ and only for admins.
+- Organisation admins: create one in **Me**, share the join code, upload a logo, export achievements from the dashboard.
+
+## Still to do
+
+- Google and Facebook sign-in (needs app keys from Google Cloud and Meta)
+- A real email sender (Resend or SMTP) so sign-up confirmation and password reset emails reach everyone
 - The remaining 14 games in the library
-- Reminders (email or push) so trees don't wilt
+- Reminders so trees don't wilt

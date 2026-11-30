@@ -41,7 +41,7 @@ export function resetAll() {
   setState(initialState());
 }
 
-function subscribe(l) {
+export function subscribe(l) {
   listeners.add(l);
   return () => listeners.delete(l);
 }

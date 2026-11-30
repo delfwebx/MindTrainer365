@@ -378,3 +378,7 @@ p { margin: 0; line-height: 1.5; }
 .stick:focus-visible polygon:first-child { stroke: #1F4D3A; stroke-width: 2.5; }
 .stick.on.flash-good polygon:first-child { fill: #6DBE85; stroke: #2F7A4C; }
 .stick-hit { pointer-events: all; }
+.join-code-box { background: var(--mint); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+.join-code { font-family: Fredoka, sans-serif; font-weight: 600; font-size: 28px; letter-spacing: 0.18em; color: var(--forest); }
+.splash { justify-content: center; gap: 18px; min-height: 80vh; }
+.tiny.error { font-weight: 600; }
